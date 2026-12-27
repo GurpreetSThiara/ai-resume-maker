@@ -16,3 +16,6 @@ export const DOWNLOAD_COUNT_FALLBACK = 50000
  */
 export const DEFAULT_TEXT_COLOR = '#000000'
 export const DEFAULT_HIGHLIGHT_COLOR = '#fff2a8'
+
+/** How long after the last edit the builder writes the draft to localStorage. */
+export const DRAFT_AUTOSAVE_DELAY_MS = 500

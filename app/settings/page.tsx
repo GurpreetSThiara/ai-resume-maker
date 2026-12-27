@@ -25,6 +25,9 @@ import { useAi } from "@/hooks/use-ai"
 import Link from "next/link"
 import { supabase } from "@/lib/supabase/client"
 import { useAuth } from "@/contexts/auth-context"
+import { deleteAccount } from "@/lib/account"
+import { SHOW_ERROR } from "@/utils/toast"
+import { MESSAGES } from "@/constants/messages"
 
 export default function SettingsPage() {
   const { user, loading, signOut } = useAuth()
@@ -131,25 +134,14 @@ export default function SettingsPage() {
 
     setIsUpdating(true)
     try {
-      // First delete all user data from the database
-      const { error: deleteError } = await supabase
-        .from("resumes")
-        .delete()
-        .eq("user_id", user?.id || "")
-
-      if (deleteError) throw deleteError
-
-      // Then delete the user account
-      const { error } = await supabase.auth.admin.deleteUser(user?.id || "")
-
-      if (error) throw error
+      await deleteAccount()
 
       if (typeof window !== "undefined") {
         window.location.href = "/"
       }
     } catch (error) {
       console.error("Error deleting account:", error)
- 
+      SHOW_ERROR({ title: MESSAGES.ACCOUNT_DELETE_FAILED, description: error instanceof Error ? error.message : undefined })
     } finally {
       setIsUpdating(false)
     }

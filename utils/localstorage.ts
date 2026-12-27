@@ -4,6 +4,7 @@ import { validateResumeData } from "@/utils/validateResume"
 
 export const LS_KEYS = {
   resumeData: "resumeData",
+  resumeDataBackup: "resumeData_backup",
   currentStep: "currentStep",
   completedSteps: "completedSteps",
   localResumes: "local_resumes_v2",
@@ -76,7 +77,9 @@ export function getValidResumeFromLocalStorage(): ResumeData | null {
   if (data == null) return null
   const result = validateResumeData(data)
   if (result.ok) return data as ResumeData
-  // Incompatible data detected; remove keys to recover gracefully
+  // Incompatible data detected. Keep a copy so it can still be recovered, then
+  // remove the keys so the builder can start cleanly.
+  setLocalStorageJSON(LS_KEYS.resumeDataBackup, data)
   removeLocalStorageItems(
     LS_KEYS.resumeData,
     LS_KEYS.currentStep,

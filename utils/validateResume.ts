@@ -94,6 +94,10 @@ function validateSection(section: unknown, errors: string[], index: number): sec
       if (!isStringArray(content)) { errors.push(`sections[${index}].content must be string[]`); ok = false }
       break
     }
+    // The virtual entry that records where Additional Links/Data sits after a
+    // reorder. Its content lives in `custom`, so there is nothing more to check.
+    case SECTION_TYPES.CUSTOM_FIELDS:
+      break
     default:
       errors.push(`sections[${index}].type is invalid: ${type}`)
       ok = false

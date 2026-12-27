@@ -1,4 +1,4 @@
-// Compression utility for resume data using Brotli
+// Compression utility for resume data
 // This helps reduce storage usage in Supabase
 
 export async function compressData(data: any): Promise<string> {
@@ -10,7 +10,7 @@ export async function compressData(data: any): Promise<string> {
     const encoder = new TextEncoder()
     const uint8Array = encoder.encode(jsonString)
     
-    // Compress using best available stream (prefer br, then gzip)
+    // Compress with gzip
     const { format, compressed } = await compressWithBestAvailable(uint8Array)
     
     // Convert to base64 for storage
@@ -86,23 +86,13 @@ export async function decompressData(compressedData: string): Promise<any> {
   }
 }
 
-// Select best available compression ('br' preferred, then 'gzip'); return format and data
-async function compressWithBestAvailable(data: Uint8Array): Promise<{ format: 'br' | 'gz'; compressed: Uint8Array }> {
-  // Try Brotli
-  try {
-    const compressed = await compressWithFormat(data, 'br')
-    return { format: 'br', compressed }
-  } catch {}
-  // Try gzip
-  try {
-    const compressed = await compressWithFormat(data, 'gzip')
-    return { format: 'gz', compressed }
-  } catch {}
-  // Fallback: no compression
-  throw new Error('No supported CompressionStream format (br/gzip)')
+// gzip only: the mobile app reads the same rows and cannot decompress Brotli.
+// Rows written with 'br' earlier are still read by decompressData above.
+async function compressWithBestAvailable(data: Uint8Array): Promise<{ format: 'gz'; compressed: Uint8Array }> {
+  return { format: 'gz', compressed: await compressWithFormat(data, 'gzip') }
 }
 
-async function compressWithFormat(data: Uint8Array, format: 'br' | 'gzip'): Promise<Uint8Array> {
+async function compressWithFormat(data: Uint8Array, format: 'gzip'): Promise<Uint8Array> {
   if (!('CompressionStream' in globalThis)) throw new Error('CompressionStream not available')
   let stream: any
   try {
