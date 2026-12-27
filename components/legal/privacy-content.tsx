@@ -7,9 +7,9 @@ export function PrivacyContent() {
     <>
       <h1 className="text-3xl font-bold text-slate-900 mb-6">Privacy Policy</h1>
       <div className="space-y-6 text-slate-700">
-        <p>Last updated: August 30, 2026</p>
+        <p>Last updated: December 27, 2026</p>
 
-        <p>CreateFreeCV.com ("us", "we", or "our") operates the https://createfreecv.com website (the "Service").</p>
+        <p>CreateFreeCV.com ("us", "we", or "our") operates the https://createfreecv.com website and the CreateFreeCV Android app (together, the "Service").</p>
 
         <p>This page informs you of our policies regarding the collection, use, and disclosure of personal data when you use our Service and the choices you have associated with that data. We use your data to provide and improve the Service. By using the Service, you agree to the collection and use of information in accordance with this policy.</p>
 
@@ -37,6 +37,12 @@ export function PrivacyContent() {
           <li>Skills and certifications</li>
           <li>Professional summary and objectives</li>
         </ul>
+
+        <h2 className="text-2xl font-semibold text-slate-800 pt-4">Android App</h2>
+        <p>You can use the app without an account, and your resumes then stay on your device. If you sign in with email or Google, we receive your email address and, from Google, your name and profile picture. Resumes you choose to save to the cloud are stored with Supabase.</p>
+
+        <h2 className="text-2xl font-semibold text-slate-800 pt-4">Deleting Your Account</h2>
+        <p>You can delete your account and its cloud data in the app, on the website, or by email. See <a className="underline" href="/delete-account">how to delete your account</a>.</p>
 
         <h2 className="text-2xl font-semibold text-slate-800 pt-4">Use of Data</h2>
         <p>CreateFreeCV.com uses the collected data for various purposes:</p>
@@ -88,7 +94,7 @@ export function PrivacyContent() {
 
         <h3 className="text-xl font-semibold text-slate-800 pt-2">Retention Periods:</h3>
         <ul className="list-disc list-inside pl-4">
-          <li><strong>Resume Data:</strong> Stored locally in your browser until you clear it</li>
+          <li><strong>Resume Data:</strong> Stored on your device (in your browser or the app) until you clear it. Resumes you save to the cloud are kept until you delete them or your account</li>
           <li><strong>Account Data:</strong> Retained while your account is active</li>
           <li><strong>Analytics Data:</strong> Retained for 26 months in anonymized form</li>
           <li><strong>Usage Logs:</strong> Automatically deleted after 90 days</li>

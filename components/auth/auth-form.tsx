@@ -14,7 +14,8 @@ import { PrivacyModal } from "@/components/auth/privacy-modal"
 import { supabase } from "@/lib/supabase/client"
 import { Eye, EyeOff, Mail, Lock, User, Loader2 } from "lucide-react"
 import { Logo } from "@/components/ui/logo"
-import { CREATE_RESUME } from "@/config/urls"
+import { CREATE_RESUME, RESET_PASSWORD } from "@/config/urls"
+import { MESSAGES } from "@/constants/messages"
 import { SHOW_SUCCESS, SHOW_ERROR } from "@/utils/toast"
 import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google"
 
@@ -48,6 +49,21 @@ function AuthFormContent({ onSuccess }: AuthFormProps) {
   const googleBlockedByPolicy = activeTab === "signup" && !acceptedPolicy
   const [isTermsOpen, setIsTermsOpen] = useState(false)
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false)
+
+  const handleForgotPassword = async () => {
+    setError(null)
+    setSuccess(null)
+    if (!signInData.email) {
+      setError(MESSAGES.RESET_EMAIL_NEEDED)
+      return
+    }
+
+    const { error } = await supabase.auth.resetPasswordForEmail(signInData.email, {
+      redirectTo: `${window.location.origin}${RESET_PASSWORD}`,
+    })
+    if (error) setError(`${MESSAGES.RESET_EMAIL_FAILED} ${error.message}`)
+    else setSuccess(MESSAGES.RESET_EMAIL_SENT)
+  }
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -245,6 +261,12 @@ function AuthFormContent({ onSuccess }: AuthFormProps) {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+              </div>
+
+              <div className="flex justify-end">
+                <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={handleForgotPassword}>
+                  Forgot password?
+                </Button>
               </div>
 
               <Button type="submit" size="lg" className="mt-1 w-full" disabled={isLoading}>
