@@ -130,6 +130,54 @@ async function testExport(browser, downloadDir, template, format) {
   await context.close()
 }
 
+/** Edits must survive a reload, including on a resume saved to this device. */
+async function testDraftPersistence(browser) {
+  console.log("\n  Draft persistence")
+  const url = `${BASE}/free-ats-resume-templates/create?template=ats-classic`
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+  const page = await context.newPage()
+  const nameField = page.locator("input#name")
+  const openForm = async () => {
+    await page.waitForLoadState("networkidle")
+    await page.waitForTimeout(1500)
+  }
+
+  await page.goto(url)
+  await openForm()
+  await nameField.fill("Reload Right Away")
+  await page.reload()
+  await openForm()
+  const reloaded = await nameField.inputValue()
+  check("an edit survives an immediate reload", reloaded === "Reload Right Away", reloaded)
+
+  // A device-saved copy that is older than the draft of the same resume.
+  await page.evaluate(() => {
+    const draft = JSON.parse(localStorage.getItem("resumeData"))
+    const old = { ...draft, basics: { ...draft.basics, name: "Old Saved Copy" } }
+    const id = "local_1_test"
+    localStorage.setItem("local_resumes_v2", JSON.stringify([{ id, title: "t", data: old, version: 1 }]))
+    localStorage.setItem("currentResumeId", id)
+  })
+  await page.reload()
+  await openForm()
+  const kept = await nameField.inputValue()
+  check("the draft wins over an older device-saved copy", kept === "Reload Right Away", kept)
+
+  // What the draft looks like once sections have been reordered.
+  await page.evaluate(() => {
+    const draft = JSON.parse(localStorage.getItem("resumeData"))
+    const links = { id: "custom-fields", title: "Additional Links or Data", type: "custom-fields", content: [] }
+    draft.sections = [links, ...draft.sections.filter((s) => s.id !== "custom-fields")]
+    localStorage.setItem("resumeData", JSON.stringify(draft))
+  })
+  await page.reload()
+  await openForm()
+  const reordered = await nameField.inputValue()
+  check("a reordered draft survives a reload", reordered === "Reload Right Away", reordered)
+
+  await context.close()
+}
+
 const server = spawn("npx", ["next", "start", "-p", String(PORT)], { stdio: "ignore", detached: true })
 const downloadDir = await mkdtemp(path.join(tmpdir(), "cfc-export-"))
 
@@ -138,6 +186,7 @@ try {
   const browser = await chromium.launch(launchOptions)
 
   await testFilters(browser)
+  await testDraftPersistence(browser)
 
   console.log("\n  Export engines")
   for (const template of EXPORT_TEMPLATES) {

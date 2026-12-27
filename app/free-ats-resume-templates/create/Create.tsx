@@ -48,6 +48,7 @@ import { initializeSectionOrder, getSectionsWithCustomFields, separateSectionsAn
 import { CreateResumeHeader } from "@/components/CreateResumeHeader"
 import { useTemplateSelector } from "@/hooks/use-template-selector";
 import { useHotkeys } from "@/hooks/use-hotkeys";
+import { useDraftAutosave } from "@/hooks/use-draft-autosave";
 import { generateResumePDF } from "@/lib/pdf-generators"
 import { sanitizeResumeData } from "@/utils/createResume"
 import { createLocalResume, updateLocalResume, getLocalResumeById } from "@/lib/local-storage"
@@ -164,7 +165,9 @@ const CreateResumeContent: FC = () => {
     if (savedResumeId) {
       setCurrentResumeId(savedResumeId)
 
-      if (savedResumeId.startsWith('local_')) {
+      // The draft is newer than the device-saved copy, which only changes on an
+      // explicit save. Fall back to that copy when there is no draft.
+      if (!savedResumeData && savedResumeId.startsWith('local_')) {
         const localResume = getLocalResumeById(savedResumeId)
         if (localResume) {
           setResumeData(localResume.data)
@@ -262,19 +265,8 @@ const CreateResumeContent: FC = () => {
   const handleStudioExit = useCallback(() => setEditorMode("guided"), [])
 
 
-  // Auto-save functionality
-  useEffect(() => {
-    const autoSaveInterval = setInterval(() => {
-      if (resumeData) {
-        saveToLocal()
-      }
-    }, 30000) // Auto-save every 30 seconds
-
-    return () => clearInterval(autoSaveInterval)
-  }, [resumeData, currentResumeId])
-
   // Save to local storage
-  const saveToLocal = () => {
+  const saveToLocal = useCallback(() => {
     try {
       setLocalStorageJSON(LS_KEYS.resumeData, resumeData)
       setLocalStorageItem(LS_KEYS.currentStep, currentStep.toString())
@@ -285,7 +277,12 @@ const CreateResumeContent: FC = () => {
     } catch (error) {
       console.error('Error saving to local storage:', error)
     }
-  };
+  }, [resumeData, currentStep, completedSteps, currentResumeId])
+
+  // Untouched initial state is what renders before the stored draft has loaded,
+  // so saving it would overwrite that draft with the sample resume.
+  const isUntouched = resumeData === initialData && currentStep === 0 && completedSteps.size === 0
+  useDraftAutosave(isUntouched ? null : saveToLocal)
 
   // Download resume as PDF
   const downloadResume = async () => {
@@ -328,6 +325,8 @@ const CreateResumeContent: FC = () => {
       }
 
       setCurrentResumeId(savedResume.id)
+      // saveToLocal below still holds the previous id until the next render.
+      setLocalStorageItem(LS_KEYS.currentResumeId, savedResume.id)
 
       // Also save to localStorage for immediate access
       await saveToLocal()
