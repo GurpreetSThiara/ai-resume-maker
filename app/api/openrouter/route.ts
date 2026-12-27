@@ -1,42 +1,15 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { sendOpenRouterMessage } from '@/lib/openrouter'
-import { createServerAnonClient } from '@/lib/supabase/server'
-import { hasBudgetRemaining, recordUsage } from '@/lib/ai-usage'
+import { NextResponse } from 'next/server'
 import { MESSAGES } from '@/constants/messages'
 
-export async function POST(req: NextRequest) {
-  try {
-    const { messages, model, siteUrl, siteTitle } = await req.json()
-
-    // This route authenticates by bearer token rather than cookie, because the
-    // client calls it directly with the session token it already holds.
-    const supabase = createServerAnonClient()
-    const authHeader = req.headers.get('authorization') || ''
-    const token = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7) : undefined
-
-    const {
-      data: { user },
-      error: userErr,
-    } = await supabase.auth.getUser(token)
-
-    if (userErr || !user) {
-      return NextResponse.json({ error: MESSAGES.AUTH_UNAUTHORIZED }, { status: 401 })
-    }
-
-    if (!(await hasBudgetRemaining(user.id))) {
-      return NextResponse.json({ error: MESSAGES.AI_CREDITS_EXHAUSTED }, { status: 402 })
-    }
-
-    const result = await sendOpenRouterMessage({ messages, model, siteUrl, siteTitle })
-
-    await recordUsage(user.id)
-
-    return NextResponse.json(result)
-  } catch (error: any) {
-    console.error('OpenRouter API error:', error)
-    return NextResponse.json(
-      { error: error?.message || MESSAGES.AI_SERVICE_FAILED },
-      { status: 500 },
-    )
-  }
+/**
+ * Switched off until the AI features ship.
+ *
+ * This proxy forwarded any model and any size of prompt to the server's
+ * OpenRouter key while charging a flat estimate against the caller's budget, so
+ * a signed-in user could spend far more than the limit. Before restoring it,
+ * allow-list the models, cap the input and output size, and reserve the budget
+ * before making the call.
+ */
+export async function POST() {
+  return NextResponse.json({ error: MESSAGES.AI_UNAVAILABLE }, { status: 503 })
 }

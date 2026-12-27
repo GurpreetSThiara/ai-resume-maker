@@ -1,21 +1,33 @@
 // The doPost function handles POST requests triggered from your Next.js application.
 // This should be attached to a Google Sheet (Extensions -> Apps Script).
+//
+// Requests must carry a shared secret, or anyone who learns the web app URL can
+// send mail from this account. Set the same value in both places:
+//   1. Apps Script: Project Settings -> Script properties -> TRACKER_SECRET
+//   2. The website's environment: TRACKER_SHARED_SECRET
+// While TRACKER_SECRET is unset, every request is rejected.
 function doPost(e) {
     try {
         // 1. Get the active spreadsheet and append the row.
         var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
         var data = JSON.parse(e.postData.contents);
 
+        var secret = PropertiesService.getScriptProperties().getProperty("TRACKER_SECRET");
+        if (!secret || data.secret !== secret) {
+            return ContentService.createTextOutput(JSON.stringify({ "status": "error", "message": "Unauthorized" }))
+                .setMimeType(ContentService.MimeType.JSON);
+        }
+
         // Create an array matching your sheet's columns.
         // **IMPORTANT:** Add a new column title in your Sheet for "Template"
         // Example order: Date, Name, Email, Phone, LinkedIn, Template, Is Authenticated
         var rowData = [
             new Date(),
-            data.name,
-            data.email,
+            asCellText(data.name),
+            asCellText(data.email),
             "'" + (data.phone || ""), // Adding a single quote forces Sheets to treat it as a pure string, preventing formula errors
-            data.linkedin,
-            data.template || "N/A",
+            asCellText(data.linkedin),
+            asCellText(data.template || "N/A"),
             data.isLoggedIn ? "Yes" : "No"
         ];
 
@@ -54,6 +66,20 @@ function doPost(e) {
     }
 }
 
+// Stops a value that starts like a formula from being evaluated in the sheet.
+function asCellText(value) {
+    var text = String(value || "");
+    return /^[=+\-@]/.test(text) ? "'" + text : text;
+}
+
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
 // Function to send a nicely formatted HTML email asking for feedback
 function sendUserThankYouEmail(userName, userEmail) {
     var subject = "Thank you for using CreateFreeCV! 🎉";
@@ -63,7 +89,7 @@ function sendUserThankYouEmail(userName, userEmail) {
     var htmlBody = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
       <h2 style="color: #2e7d32; text-align: center;">Your Resume is Ready!</h2>
-      <p>Hi ${firstName},</p>
+      <p>Hi ${escapeHtml(firstName)},</p>
       
       <p>Thank you so much for using <b>CreateFreeCV</b> to build your resume! We built this platform to help professionals like you put their best foot forward without the hassle or high costs.</p>
       

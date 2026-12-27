@@ -31,33 +31,6 @@ function createOpenRouterClient() {
   });
 }
 
-interface OpenRouterMessageParams {
-  messages: any[];
-  model: string;
-  siteUrl?: string;
-  siteTitle?: string;
-}
-
-export async function sendOpenRouterMessage({ messages, model, siteUrl, siteTitle }: OpenRouterMessageParams) {
-  try {
-    const client = createOpenRouterClient();
-    const completion = await client.chat.completions.create({
-      messages,
-      model,
-    }, {
-      headers: {
-        ...(siteUrl && { "HTTP-Referer": siteUrl }),
-        ...(siteTitle && { "X-Title": siteTitle }),
-      },
-    });
-    
-    return completion;
-  } catch (error) {
-    console.error('OpenRouter API error:', error);
-    throw error;
-  }
-}
-
 /**
  * Exported under its real name. It was previously also aliased as
  * `openRouter`, which reads like an instance — app/api/ai/generate-summary

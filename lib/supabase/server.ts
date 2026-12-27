@@ -7,7 +7,7 @@ import type { Database } from "./types"
  * This used to pass a `cookies` adapter as a client option, which
  * `@supabase/supabase-js` does not accept — it was silently ignored, so the
  * client never read a session from cookies despite appearing to. Its only
- * consumer (app/api/openrouter) passes the token to `getUser(token)`
+ * consumer (app/api/track-sheets) passes the token to `getUser(token)`
  * explicitly, so the adapter was dead code that only made the client look
  * cookie-aware.
  *

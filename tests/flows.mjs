@@ -93,6 +93,9 @@ async function testExport(browser, downloadDir, template, format) {
     viewport: { width: 1440, height: 1000 },
     acceptDownloads: true,
   })
+  // Downloading reports to the tracker, which writes to the real sheet and
+  // emails the admin. A test run must do neither.
+  await context.route(/\/api\/track-(sheets|download)/, (route) => route.fulfill({ json: { success: true } }))
   const page = await context.newPage()
   const errors = []
   page.on("pageerror", (e) => errors.push(e.message.split("\n")[0]))

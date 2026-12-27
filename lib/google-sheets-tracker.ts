@@ -1,4 +1,13 @@
-import { ResumeData } from "@/types/resume";
+import { supabase } from "@/lib/supabase/client";
+
+/**
+ * Proof of who is signed in. The server takes the address it emails from this,
+ * so it is sent only when the download is the signed-in user's own.
+ */
+const authHeader = async (): Promise<Record<string, string>> => {
+    const { data: { session } } = await supabase.auth.getSession();
+    return session ? { Authorization: `Bearer ${session.access_token}` } : {};
+};
 
 export const trackResumeDownloadToSheets = async (data: any, isLoggedIn: boolean = false) => {
     try {
@@ -14,8 +23,7 @@ export const trackResumeDownloadToSheets = async (data: any, isLoggedIn: boolean
             email: actualData?.basics?.email || '',
             phone: actualData?.basics?.phone || '',
             linkedin: actualData?.basics?.linkedin || '',
-            template: templateName,
-            isLoggedIn: isLoggedIn
+            template: templateName
         };
 
         // Post to our local API route to hide the Google Sheets URL and payload from the network tab inspector
@@ -23,6 +31,7 @@ export const trackResumeDownloadToSheets = async (data: any, isLoggedIn: boolean
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                ...(isLoggedIn ? await authHeader() : {}),
             },
             body: JSON.stringify(payload),
         });

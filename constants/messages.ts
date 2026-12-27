@@ -33,6 +33,7 @@ export const MESSAGES = {
   COVER_LETTER_CREATE_FAILED: "Failed to create cover letter",
   COVER_LETTER_UPDATE_FAILED: "Failed to update cover letter",
   COVER_LETTER_DELETE_FAILED: "Failed to delete cover letter",
+  AI_UNAVAILABLE: "AI features are not available yet.",
   AI_CREDITS_EXHAUSTED: "You've used your AI credits for this month.",
   AI_RATE_LIMITED: "AI service is temporarily rate limited. Please try again in a few moments.",
   AI_INVALID_RESPONSE: "AI service returned invalid response. Please try again.",
